@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANTA FF ZONE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#310000,#a50000,#350000);font-family:Arial;color:white;padding:18px}
+.card{max-width:440px;margin:15px auto;background:#fff;color:#222;border-radius:22px;padding:22px;text-align:center;box-shadow:0 0 25px #ffca55}
+.santa{font-size:65px}
+h1{color:#bd0000;margin:8px}
+.sub{color:#777;font-size:13px}
+.count{background:#850000;color:white;padding:15px;border-radius:15px;margin:20px 0}
+.timer{display:flex;justify-content:space-around;gap:5px}
+.timer b{font-size:23px;display:block}
+.timer small{font-size:10px}
+input{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#bd0000;color:white;font-size:15px;font-weight:bold;margin-top:9px}
+.success{display:none}
+.tick{font-size:65px;color:#16a34a}
+.green{color:#15803d}
+.secondary{background:#17833d}
+.gold{background:#d28b00}
+#leaderboard{display:none;text-align:left}
+.entry{padding:10px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="santa">🎅🎄🎁</div>
+<h1>SANTA FF ZONE</h1>
+<h3>Christmas Special Giveaway 2026</h3>
+<p class="sub">Win a Google Play Redeem Code!</p>
+
+<div class="count">
+<b>⏳ GIVEAWAY STARTS IN</b>
+<div class="timer">
+<div><b id="days">00</b><small>DAYS</small></div>
+<div><b id="hours">00</b><small>HOURS</small></div>
+<div><b id="minutes">00</b><small>MINUTES</small></div>
+<div><b id="seconds">00</b><small>SECONDS</small></div>
+</div>
+<p>25 December 2026 • 12:00 AM IST</p>
+</div>
+
+<div id="registration">
+<h3>🎁 Giveaway Registration</h3>
+<form id="form">
+<input name="uid" placeholder="Free Fire UID" required>
+<input name="game" placeholder="In-game Name" required>
+<input name="youtube" placeholder="YouTube Channel Name" required>
+<input name="email" type="email" placeholder="Email Address" required>
+<button id="submit" type="submit">🎄 REGISTER NOW</button>
+</form>
+<p id="msg"></p>
+</div>
+
+<div class="success" id="success">
+<div class="tick">✔</div>
+<h2 class="green">Congratulations!</h2>
+<h3>Registration Successful!</h3>
+<p>Your entry has been submitted. Good luck! 🎅</p>
+<button class="gold" onclick="showLeaderboard()">🏆 Registration Leaderboard</button>
+<button class="secondary" onclick="another()">🔄 Register Another</button>
+<button onclick="boost()">🚀 BOOST / SHARE</button>
+</div>
+
+<div id="leaderboard">
+<h3>🏆 Registration Leaderboard</h3>
+<div id="entries">Loading...</div>
+<button class="secondary" onclick="backSuccess()">⬅ Back</button>
+</div>
+
+<p class="sub">❤️ SANTA FF ZONE • Merry Christmas ❤️</p>
+</div>
+
+<script>
+const target = new Date('2026-12-24T18:30:00Z').getTime();
+
+function countdown(){
+ let left=Math.max(0,target-Date.now());
+ let d=Math.floor(left/86400000);
+ let h=Math.floor(left%86400000/3600000);
+ let m=Math.floor(left%3600000/60000);
+ let s=Math.floor(left%60000/1000);
+ document.getElementById('days').textContent=String(d).padStart(2,'0');
+ document.getElementById('hours').textContent=String(h).padStart(2,'0');
+ document.getElementById('minutes').textContent=String(m).padStart(2,'0');
+ document.getElementById('seconds').textContent=String(s).padStart(2,'0');
+}
+countdown();
+setInterval(countdown,1000);
+
+const form=document.getElementById('form');
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=document.getElementById('submit');
+ const msg=document.getElementById('msg');
+ btn.disabled=true;
+ msg.textContent='Submitting...';
+ try{
+  const response=await fetch('/register',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(Object.fromEntries(new FormData(form)))
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.message||'Registration failed');
+  document.getElementById('registration').style.display='none';
+  document.getElementById('success').style.display='block';
+ }catch(err){msg.textContent=err.message;}
+ btn.disabled=false;
+});
+
+function another(){
+ document.getElementById('success').style.display='none';
+ document.getElementById('registration').style.display='block';
+ document.getElementById('msg').textContent='';
+ form.reset();
+}
+async function showLeaderboard(){
+ document.getElementById('success').style.display='none';
+ document.getElementById('leaderboard').style.display='block';
+ const box=document.getElementById('entries');
+ box.textContent='Loading...';
+ try{
+  const r=await fetch('/leaderboard');
+  const data=await r.json();
+  box.innerHTML=data.length?data.map((x,i)=>
+   `<div class="entry">${i+1}. 🎮 ${escapeHtml(x.game)}</div>`
+  ).join(''):'No registrations yet.';
+ }catch{box.textContent='Leaderboard unavailable.';}
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function backSuccess(){
+ document.getElementById('leaderboard').style.display='none';
+ document.getElementById('success').style.display='block';
+}
+function boost(){
+ const url=location.href;
+ const text='🎅 Join SANTA FF ZONE Christmas Giveaway and win a Google Play Redeem Code! 🎁 ';
+ window.open('https://wa.me/?text='+encodeURIComponent(text+url),'_blank');
+}
+</script>
+</body>
+</html>
